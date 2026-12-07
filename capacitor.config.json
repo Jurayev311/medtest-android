@@ -1,0 +1,6 @@
+{
+  "appId": "uz.medtest.app",
+  "appName": "MedTest",
+  "webDir": "www",
+  "server": { "url": "https://med-front.pages.dev", "cleartext": false }
+}

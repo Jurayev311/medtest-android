@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MedTest</string>
+    <string name="title_activity_main">MedTest</string>
+    <string name="package_name">uz.medtest.app</string>
+    <string name="custom_url_scheme">uz.medtest.app</string>
+</resources>

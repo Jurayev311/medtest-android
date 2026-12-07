@@ -1,0 +1,51 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Capacitor
+        run: npm install --no-audit --no-fund && npx cap sync android
+      - name: Imzo kaliti
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "secret yo'q"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > android/medtest-release.p12
+          {
+            echo "storeFile=medtest-release.p12"
+            echo "storeType=pkcs12"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=medtest"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/keystore.properties
+      - name: APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Kalitni o'chirish
+        if: always()
+        run: rm -f android/medtest-release.p12 android/keystore.properties
+      - name: Imzoni tekshirish
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -i "SHA-256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MedTest-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 7
